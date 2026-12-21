@@ -207,7 +207,8 @@ def test_package_and_xcode_names_are_the_module(tmp_path):
         "\n".join(
             [
                 '.target(name: "RenamedPlain", path: "lib/plain"),',
-                '.target(name: "Core", path: "lib/core", dependencies: [.product(name: "X", package: "Y")]),',
+                '.target(name: "Core", path: "lib/core", '
+                'dependencies: [.product(name: "X", package: "Y")]),',
                 '.target(name: "Also", path: "lib/core"),',
                 '.target(name: "CoreKit", path: "Sources/Renamed"),',
                 '.testTarget(name: "CoreTests", dependencies: ["Core"]),',

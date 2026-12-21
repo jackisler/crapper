@@ -332,7 +332,7 @@ _GO_MODULE = re.compile(r'^\s*module\s+"?([^"\s]+)"?', re.MULTILINE)
 
 
 def go_import_name(file: Path, stop: Path) -> str | None:
-    """The name `go test -coverprofile` gives a file: its module path plus its path in the module."""
+    """The name `go test -coverprofile` gives a file: module path plus path in the module."""
 
     module_dir = nearest_marker(file, "go.mod", stop)
     if module_dir is None:
@@ -422,13 +422,10 @@ def _code_region(region) -> tuple[int, int, int] | None:
 
 
 def _segment_counts(segment) -> bool:
-    if not segment[3]:
-        return False
-    if len(segment) >= 5 and not segment[4]:
-        return False
-    if len(segment) >= 6 and segment[5]:
-        return False
-    return True
+    has_count = bool(segment[3])
+    is_region_entry = len(segment) < 5 or bool(segment[4])
+    is_gap = len(segment) >= 6 and bool(segment[5])
+    return has_count and is_region_entry and not is_gap
 
 
 def _segment_region(segment) -> tuple[int, int, int] | None:

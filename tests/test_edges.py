@@ -303,7 +303,10 @@ def test_go_edges(tmp_path):
         (fn.namespace, fn.name)
         for fn in go_functions("func Orphan() int { return 1 }\n", "board.go")
     ] == [("", "Orphan")]
-    source = "package p\nfunc Declared(x int)\nfunc Real() int { return 1 }\nfunc () Run() {}\nfunc (w *Widget) () {}\n"
+    source = (
+        "package p\nfunc Declared(x int)\nfunc Real() int { return 1 }\n"
+        "func () Run() {}\nfunc (w *Widget) () {}\n"
+    )
     assert [(fn.namespace, fn.name) for fn in go_functions(source, "board.go")] == [("p", "Real")]
     (tmp_path / "go.mod").write_text("module example.com/demo\n", encoding="utf-8")
     path = tmp_path / "board.go"

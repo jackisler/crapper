@@ -263,10 +263,7 @@ def _vitest_includes(package: Path, files: list[Path]) -> list[str]:
 
 def _vitest_coverage_command(package: Path, files: list[Path], report_dir: Path) -> list[str]:
     binary = package / "node_modules" / ".bin" / "vitest"
-    if binary.is_file():
-        command = [str(binary)]
-    else:
-        command = ["npx", "vitest"]
+    command = [str(binary)] if binary.is_file() else ["npx", "vitest"]
     command.extend(
         [
             "run",
@@ -494,7 +491,8 @@ def _cover_typescript(root: Path, files: list[Path]) -> None:
         code = run_shell(command, package)
         if code != 0:
             _warn(
-                f"TypeScript coverage exited {code} in {package}. TypeScript coverage will score 0%."
+                f"TypeScript coverage exited {code} in {package}. "
+                "TypeScript coverage will score 0%."
             )
 
 

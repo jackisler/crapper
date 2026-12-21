@@ -84,7 +84,9 @@ def test_a_branchless_span_keeps_line_coverage():
 
 def test_go_profile_matches_crap4go_statement_ranges():
     profile = parse_go_profile(
-        "mode: set\ngithub.com/acme/demo/board.go:4.1,6.2 2 1\ngithub.com/acme/demo/board.go:8.1,9.2 1 0\n"
+        "mode: set\n"
+        "github.com/acme/demo/board.go:4.1,6.2 2 1\n"
+        "github.com/acme/demo/board.go:8.1,9.2 1 0\n"
     )
     assert go_percent(profile, "board.go", 4, 6) == 100.0
     assert go_percent(profile, "board.go", 8, 9) == 0.0

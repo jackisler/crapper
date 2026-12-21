@@ -34,6 +34,9 @@ target-version = "py313"
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "C90"]
 
+# The CRAP formula is spelled with its real symbols in help text and docstrings.
+allowed-confusables = ["×", "−"]
+
 [tool.ruff.lint.mccabe]
 max-complexity = 10
 

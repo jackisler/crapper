@@ -357,7 +357,7 @@ def test_clean_removes_a_stale_directory_and_ignores_a_missing_one(tmp_path):
 def test_package_json_without_a_test_script_has_no_coverage_command(tmp_path):
     assert typescript_command(tmp_path, [], tmp_path / "cov") is None
     _write(tmp_path, "package.json", "{")
-    with pytest.raises(PackageJsonError, match="package.json"):
+    with pytest.raises(PackageJsonError, match=r"package\.json"):
         typescript_command(tmp_path, [], tmp_path / "cov")
     _write(tmp_path, "package.json", "[]")
     with pytest.raises(PackageJsonError, match="expected a JSON object"):

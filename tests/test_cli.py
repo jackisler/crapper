@@ -67,7 +67,8 @@ def test_project_snapshot_is_readable_as_crap4clj_edn(tmp_path):
     _write(
         tmp_path,
         "src/demo/Board.java",
-        "package demo;\npublic class Board {\n  public int place(int x) {\n    if (x > 0 && ready) return 1;\n    return 0;\n  }\n}\n",
+        "package demo;\npublic class Board {\n  public int place(int x) {\n"
+        "    if (x > 0 && ready) return 1;\n    return 0;\n  }\n}\n",
     )
     _write(
         tmp_path,

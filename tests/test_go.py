@@ -49,7 +49,8 @@ def test_import_path_comes_from_go_mod(tmp_path):
     source_path = tmp_path / "internal" / "game" / "board.go"
     source_path.parent.mkdir(parents=True)
     source_path.write_text(
-        "package game\n\ntype Board struct{}\n\nfunc (b *Board) Place() {\n\tif ready && ok {\n\t\treturn\n\t}\n}\n",
+        "package game\n\ntype Board struct{}\n\n"
+        "func (b *Board) Place() {\n\tif ready && ok {\n\t\treturn\n\t}\n}\n",
         encoding="utf-8",
     )
     functions = functions_in_source(
