@@ -10,3 +10,5 @@ target/
 .coverage
 .env
 .DS_Store
+build/
+uml-viewer-log.txt

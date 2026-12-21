@@ -1,6 +1,6 @@
 # crapper-py
 
-A short description of the project.
+CRAP scores for Clojure, Java, Go, TypeScript, Rust, Python, and Swift, in the snapshot uml-viewer reads.
 
 ## How to work
 
@@ -22,5 +22,5 @@ Add dependencies with `uv add <pkg>` (or `uv add --dev <pkg>`); commit `uv.lock`
 
 ## Layout
 
-- `src/crapper_py/`: production code
+- `src/crapper/`: production code
 - `tests/`: tests
