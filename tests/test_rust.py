@@ -74,7 +74,9 @@ def test_module_paths_outside_the_usual_layout(tmp_path):
     mod = "pub fn open() {}\n"
     binary = "pub fn main_ok() {}\n"
     functions_in_source(mod, str(tmp_path / "src" / "game" / "mod.rs"), str(tmp_path))
-    functions = functions_in_source(binary, str(tmp_path / "src" / "bin" / "tool.rs"), str(tmp_path))
+    functions = functions_in_source(
+        binary, str(tmp_path / "src" / "bin" / "tool.rs"), str(tmp_path)
+    )
     assert functions[0].namespace == "tool"
     outside = functions_in_source("pub fn loose() {}\n", "/tmp/loose.rs", str(tmp_path))
     assert outside[0].name == "loose"

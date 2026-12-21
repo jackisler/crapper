@@ -135,9 +135,7 @@ def test_existing_coverage_feeds_the_snapshot(tmp_path):
         "SF:src/demo/core.clj\nDA:3,1\nDA:4,1\nend_of_record\n",
         encoding="utf-8",
     )
-    code = run(
-        ["--root", str(tmp_path), "--use-existing-coverage", "src/demo/core.clj"]
-    )
+    code = run(["--root", str(tmp_path), "--use-existing-coverage", "src/demo/core.clj"])
     assert code == 0
     text = (tmp_path / ".metrics" / "crap.edn").read_text(encoding="utf-8")
     assert ":coverage 100.0" in text
@@ -318,7 +316,14 @@ def test_threshold_equal_to_the_score_is_allowed(tmp_path):
     lcov.parent.mkdir(parents=True)
     lcov.write_text("SF:src/demo/core.clj\nDA:1,1\nDA:3,1\nend_of_record\n", encoding="utf-8")
     code = run(
-        ["--root", str(tmp_path), "--use-existing-coverage", "--threshold", "1", "src/demo/core.clj"]
+        [
+            "--root",
+            str(tmp_path),
+            "--use-existing-coverage",
+            "--threshold",
+            "1",
+            "src/demo/core.clj",
+        ]
     )
     assert code == 0
 
@@ -334,18 +339,14 @@ def test_a_failed_coverage_command_ignores_a_stale_report(tmp_path, monkeypatch)
     lcov.parent.mkdir(parents=True)
     lcov.write_text("SF:src/demo/core.clj\nDA:3,1\nDA:4,1\nend_of_record\n", encoding="utf-8")
     monkeypatch.setattr("crapper.cli.run_coverage", lambda *_args, **_kwargs: 3)
-    code = run(
-        ["--root", str(tmp_path), "--coverage-command", "exit 3", "src/demo/core.clj"]
-    )
+    code = run(["--root", str(tmp_path), "--coverage-command", "exit 3", "src/demo/core.clj"])
     assert code == 0
     text = (tmp_path / ".metrics" / "crap.edn").read_text(encoding="utf-8")
     assert ":coverage 0.0" in text
     assert ":crap 6.0" in text
 
     monkeypatch.setattr("crapper.cli.run_coverage", lambda *_args, **_kwargs: 0)
-    assert run(
-        ["--root", str(tmp_path), "--coverage-command", "true", "src/demo/core.clj"]
-    ) == 0
+    assert run(["--root", str(tmp_path), "--coverage-command", "true", "src/demo/core.clj"]) == 0
     text = (tmp_path / ".metrics" / "crap.edn").read_text(encoding="utf-8")
     assert ":coverage 100.0" in text
 
@@ -374,7 +375,9 @@ def test_changed_files_from_a_real_git_status(tmp_path):
 
     pkg = tmp_path / "pkg"
     pkg.mkdir()
-    (pkg / "inside.go").write_text("package pkg\nfunc Inside() int { return 1 }\n", encoding="utf-8")
+    (pkg / "inside.go").write_text(
+        "package pkg\nfunc Inside() int { return 1 }\n", encoding="utf-8"
+    )
     (tmp_path / "outside.go").write_text(
         "package demo\nfunc Outside() int { return 1 }\n",
         encoding="utf-8",

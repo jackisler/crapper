@@ -220,9 +220,7 @@ def typescript_packages(root: Path, files: list[Path]) -> list[Path]:
     return sorted(packages)
 
 
-def typescript_command(
-    package: Path, files: list[Path], report_dir: Path
-) -> list[str] | None:
+def typescript_command(package: Path, files: list[Path], report_dir: Path) -> list[str] | None:
     """Argument vector that writes LCOV into `report_dir`, or None when there is no test script."""
 
     data = _package_json(package)
@@ -294,10 +292,7 @@ def _coverage_report(root: Path, module: Path, language: str) -> Path:
 
 def rust_modules(root: Path, files: list[Path]) -> list[Path]:
     root = root.resolve()
-    return [
-        module.resolve()
-        for module in _modules_with(files, ".rs", "Cargo.toml", root)
-    ]
+    return [module.resolve() for module in _modules_with(files, ".rs", "Cargo.toml", root)]
 
 
 def _rust_kind() -> str | None:
@@ -395,10 +390,7 @@ def python_coverage_commands(
 def _ensure_python_module(py: str, package: Path, module: str) -> bool:
     if run_shell([py, "-c", f"import {module}"], package) == 0:
         return True
-    _warn(
-        f"Installing {module} for Python coverage. "
-        "The project requirements are left unchanged."
-    )
+    _warn(f"Installing {module} for Python coverage. The project requirements are left unchanged.")
     code = run_shell(
         [py, "-m", "pip", "install", "--disable-pip-version-check", module],
         package,
@@ -501,7 +493,9 @@ def _cover_typescript(root: Path, files: list[Path]) -> None:
         _prepare_report(report)
         code = run_shell(command, package)
         if code != 0:
-            _warn(f"TypeScript coverage exited {code} in {package}. TypeScript coverage will score 0%.")
+            _warn(
+                f"TypeScript coverage exited {code} in {package}. TypeScript coverage will score 0%."
+            )
 
 
 def _needs_vitest_provider(command: list[str]) -> bool:
@@ -920,10 +914,7 @@ def run_coverage(root: Path, files: list[Path], command: str | None) -> int:
     if command:
         code = run_shell(command, root)
         if code != 0:
-            _warn(
-                f"Coverage command exited {code}. "
-                "Reports already on disk will not be read."
-            )
+            _warn(f"Coverage command exited {code}. Reports already on disk will not be read.")
         return code
 
     _cover_present(root, files)

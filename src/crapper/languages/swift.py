@@ -51,8 +51,8 @@ from crapper.languages.treesitter import (
     parse,
     start_line,
 )
-from crapper.runners import nearest_marker
 from crapper.model import Function
+from crapper.runners import nearest_marker
 
 _DECISIONS = {
     "if_statement",
@@ -336,7 +336,10 @@ def _labeled_string(data: bytes, call, label: str) -> str | None:
     if arguments is None:
         return None
     for argument in arguments.children:
-        if argument.type != "value_argument" or _named_child(data, argument, "value_argument_label") != label:
+        if (
+            argument.type != "value_argument"
+            or _named_child(data, argument, "value_argument_label") != label
+        ):
             continue
         for child in argument.children:
             text = _plain_string(data, child)
@@ -375,7 +378,9 @@ def _inside(file: Path, root: Path) -> bool:
     return True
 
 
-def _best_target(package_dir: Path, file: Path, targets: list[tuple[str, str | None]]) -> str | None:
+def _best_target(
+    package_dir: Path, file: Path, targets: list[tuple[str, str | None]]
+) -> str | None:
     found = []
     resolved = file.resolve()
     for index, (name, explicit) in enumerate(targets):
@@ -438,9 +443,7 @@ def _module_name(path: str, project_root: str | None) -> str:
     return _directory_module(path, project_root)
 
 
-def functions_in_source(
-    source: str, path: str, source_root: str | None = None
-) -> list[Function]:
+def functions_in_source(source: str, path: str, source_root: str | None = None) -> list[Function]:
     data, tree = parse(source, "swift")
     module = _module_name(path, source_root)
     found: list[Function] = []

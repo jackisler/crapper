@@ -1,7 +1,6 @@
 """Branches the first mutation run left unexecuted."""
 
 import runpy
-from pathlib import Path
 
 import pytest
 
@@ -90,9 +89,7 @@ def test_go_percent_is_zero_when_no_segment_overlaps_the_function():
 
 
 def test_go_percent_does_not_accept_the_first_unrelated_file():
-    profile = parse_go_profile(
-        "mode: set\nother.go:4.1,6.2 2 0\nboard.go:4.1,6.2 2 1\n"
-    )
+    profile = parse_go_profile("mode: set\nother.go:4.1,6.2 2 0\nboard.go:4.1,6.2 2 1\n")
     assert go_percent(profile, "board.go", 4, 6) == 100.0
 
 
@@ -106,7 +103,10 @@ def test_jacoco_miss_is_none_and_a_missing_counter_field_is_zero():
     assert found["demo.Board#place"][0].missed == 0
     assert found["demo.Board#place"][0].percent == 100.0
     bundle = CoverageBundle(jacoco=found)
-    assert bundle.percent_for(function(language="java", name="missing", namespace="demo.Board")) is None
+    assert (
+        bundle.percent_for(function(language="java", name="missing", namespace="demo.Board"))
+        is None
+    )
     assert CoverageBundle().percent_for(function(language="java", namespace="demo.Board")) is None
 
 
@@ -120,7 +120,12 @@ def test_jacoco_uses_the_nearest_method_when_the_line_does_not_match():
       </method>
     </class></report>"""
     bundle = CoverageBundle(jacoco=parse_jacoco_index(xml))
-    assert bundle.percent_for(function(language="java", name="place", namespace="demo.Board", start_line=18)) == 0.0
+    assert (
+        bundle.percent_for(
+            function(language="java", name="place", namespace="demo.Board", start_line=18)
+        )
+        == 0.0
+    )
 
 
 def test_go_coverage_is_read_from_the_bundle():
@@ -131,32 +136,22 @@ def test_go_coverage_is_read_from_the_bundle():
 
 def test_the_most_specific_prefix_wins_and_a_tie_matches_nothing():
     specific = parse_go_profile(
-        "mode: set\n"
-        "other/proj/src/a.go:1.1,2.2 1 0\n"
-        "proj/src/a.go:1.1,2.2 1 1\n"
+        "mode: set\nother/proj/src/a.go:1.1,2.2 1 0\nproj/src/a.go:1.1,2.2 1 1\n"
     )
     assert go_percent(specific, "src/a.go", 1, 2) == 100.0
-    tied = parse_go_profile(
-        "mode: set\nproj/a.go:1.1,2.2 1 1\nother/a.go:1.1,2.2 1 0\n"
-    )
+    tied = parse_go_profile("mode: set\nproj/a.go:1.1,2.2 1 1\nother/a.go:1.1,2.2 1 0\n")
     assert go_percent(tied, "a.go", 1, 2) is None
     assert go_percent(specific, "/", 1, 2) is None
 
 
 def test_exact_profile_key_wins_over_a_suffix():
-    profile = parse_go_profile(
-        "mode: set\n"
-        "a/b/main.go:1.1,2.2 1 1\n"
-        "b/main.go:1.1,2.2 1 0\n"
-    )
+    profile = parse_go_profile("mode: set\na/b/main.go:1.1,2.2 1 1\nb/main.go:1.1,2.2 1 0\n")
     assert go_percent(profile, "b/main.go", 1, 2) == 0.0
     assert go_percent(profile, "a/b/main.go", 1, 2) == 100.0
 
 
 def test_a_shorter_file_does_not_take_a_longer_files_coverage():
-    bundle = CoverageBundle(
-        go_profile=parse_go_profile("mode: set\na/b/main.go:1.1,2.2 1 1\n")
-    )
+    bundle = CoverageBundle(go_profile=parse_go_profile("mode: set\na/b/main.go:1.1,2.2 1 1\n"))
     bundle.bind_sources(["b/main.go", "a/b/main.go"])
     short = function(path="b/main.go", start_line=1, end_line=2)
     long = function(path="a/b/main.go", start_line=1, end_line=2)
@@ -182,9 +177,7 @@ def test_an_unrelated_longer_source_does_not_block_a_suffix_match(tmp_path):
 
 
 def test_an_equal_report_key_blocks_a_longer_file():
-    bundle = CoverageBundle(
-        go_profile=parse_go_profile("mode: set\n/data/board.go:1.1,2.2 1 1\n")
-    )
+    bundle = CoverageBundle(go_profile=parse_go_profile("mode: set\n/data/board.go:1.1,2.2 1 1\n"))
     bundle.bind_sources(["/proj/data/board.go", "/data/board.go"])
     covered = function(path="/proj/data/board.go", start_line=1, end_line=2)
     assert bundle.percent_for(covered) is None
@@ -192,9 +185,7 @@ def test_an_equal_report_key_blocks_a_longer_file():
 
 def test_the_smaller_added_prefix_is_not_the_shorter_extra_prefix():
     profile = parse_go_profile(
-        "mode: set\n"
-        "X/proj/src/demo/file.go:1.1,2.2 1 1\n"
-        "Y/Z/proj/demo/file.go:1.1,2.2 1 0\n"
+        "mode: set\nX/proj/src/demo/file.go:1.1,2.2 1 1\nY/Z/proj/demo/file.go:1.1,2.2 1 0\n"
     )
     assert go_percent(profile, "/proj/src/demo/file.go", 1, 2) == 100.0
 
@@ -210,9 +201,7 @@ def test_a_candidate_path_is_not_blank():
 
 
 def test_a_short_report_key_matches_one_longer_source():
-    bundle = CoverageBundle(
-        go_profile=parse_go_profile("mode: set\nboard.go:4.1,6.2 2 1\n")
-    )
+    bundle = CoverageBundle(go_profile=parse_go_profile("mode: set\nboard.go:4.1,6.2 2 1\n"))
     bundle.bind_sources(["cmd/board.go"])
     assert bundle.percent_for(function(path="cmd/board.go")) == 100.0
     bundle.bind_sources(["cmd/board.go", "other/board.go"])
@@ -300,7 +289,7 @@ def test_end_line_of_a_trailing_newline_stays_on_the_last_source_line():
 
 
 def test_clojure_scanner_survives_end_of_file():
-    assert extract_functions('(defn foo [] \\') == []
+    assert extract_functions("(defn foo [] \\") == []
     assert extract_functions("(defn foo [] \\abc") == []
     assert [item["name"] for item in extract_functions("(defn foo [] ;; comment")] == []
     assert extract_functions('(defn foo [] "hello') == []
@@ -310,9 +299,10 @@ def test_clojure_scanner_survives_end_of_file():
 
 
 def test_go_edges(tmp_path):
-    assert [(fn.namespace, fn.name) for fn in go_functions("func Orphan() int { return 1 }\n", "board.go")] == [
-        ("", "Orphan")
-    ]
+    assert [
+        (fn.namespace, fn.name)
+        for fn in go_functions("func Orphan() int { return 1 }\n", "board.go")
+    ] == [("", "Orphan")]
     source = "package p\nfunc Declared(x int)\nfunc Real() int { return 1 }\nfunc () Run() {}\nfunc (w *Widget) () {}\n"
     assert [(fn.namespace, fn.name) for fn in go_functions(source, "board.go")] == [("p", "Real")]
     (tmp_path / "go.mod").write_text("module example.com/demo\n", encoding="utf-8")
@@ -380,9 +370,7 @@ def test_analyze_does_not_give_a_short_path_the_longer_files_coverage(tmp_path):
     long.parent.mkdir(parents=True)
     short.write_text(body, encoding="utf-8")
     long.write_text(body, encoding="utf-8")
-    bundle = CoverageBundle(
-        go_profile=parse_go_profile("mode: set\na/b/main.go:1.1,2.2 1 1\n")
-    )
+    bundle = CoverageBundle(go_profile=parse_go_profile("mode: set\na/b/main.go:1.1,2.2 1 1\n"))
     entries = analyze_files([short, long], tmp_path, bundle)
     assert [(entry.name, entry.path, entry.coverage) for entry in entries] == [
         ("Place", "b/main.go", 0.0),

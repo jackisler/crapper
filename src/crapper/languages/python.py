@@ -79,9 +79,7 @@ def _class_names(data: bytes, node) -> list[str]:
     return ancestor_names(data, node, "class_definition", "identifier")
 
 
-def functions_in_source(
-    source: str, path: str, source_root: str | None = None
-) -> list[Function]:
+def functions_in_source(source: str, path: str, source_root: str | None = None) -> list[Function]:
     data, tree = parse(source, "python")
     module = _module_namespace(path, source_root)
     found: list[Function] = []

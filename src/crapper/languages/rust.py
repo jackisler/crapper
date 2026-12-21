@@ -10,8 +10,8 @@ module path (`crate::foo::bar`). Methods are namespaced by the self type
 import re
 from pathlib import Path
 
+from crapper.languages.treesitter import absolute_path as _absolute
 from crapper.languages.treesitter import (
-    absolute_path as _absolute,
     ancestor_names,
     binary_logic,
     child_of_type,
@@ -167,9 +167,7 @@ def _record_function(data: bytes, node, modules: list[str], path: str) -> Functi
     )
 
 
-def functions_in_source(
-    source: str, path: str, project_root: str | None = None
-) -> list[Function]:
+def functions_in_source(source: str, path: str, project_root: str | None = None) -> list[Function]:
     data, tree = parse(source, "rust")
     located = _absolute(path, project_root)
     crate_name, crate_root = _crate_name(located)

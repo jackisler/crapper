@@ -211,8 +211,16 @@ def test_go_coverage_reads_a_quoted_module_path(tmp_path):
         "github.com/acme/tool/cmd/main.go:1.1,2.2 1 0\n",
     )
     bundle = load_bundle(tmp_path)
-    assert bundle.percent_for(function(language="go", path="cli/main.go", start_line=1, end_line=2)) == 100.0
-    assert bundle.percent_for(function(language="go", path="cli/cmd/main.go", start_line=1, end_line=2)) == 0.0
+    assert (
+        bundle.percent_for(function(language="go", path="cli/main.go", start_line=1, end_line=2))
+        == 100.0
+    )
+    assert (
+        bundle.percent_for(
+            function(language="go", path="cli/cmd/main.go", start_line=1, end_line=2)
+        )
+        == 0.0
+    )
 
 
 def test_go_coverage_falls_back_to_the_path_without_a_module_name(tmp_path):

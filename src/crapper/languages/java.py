@@ -85,9 +85,7 @@ def _qualify(package: str | None, names: list[str], nested: str) -> str:
     return body
 
 
-def functions_in_source(
-    source: str, path: str, project_root: str | None = None
-) -> list[Function]:
+def functions_in_source(source: str, path: str, project_root: str | None = None) -> list[Function]:
     del project_root
     data, tree = parse(source, "java")
     package = _package_name(source)

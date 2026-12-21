@@ -18,9 +18,7 @@ from urllib.parse import unquote
 from crapper.model import Function
 from crapper.runners import nearest_marker
 
-_SPAN = re.compile(
-    r'<span[^>]*title="(\d+) out of (\d+) forms covered"[^>]*>\s*(\d+)&nbsp;'
-)
+_SPAN = re.compile(r'<span[^>]*title="(\d+) out of (\d+) forms covered"[^>]*>\s*(\d+)&nbsp;')
 _LCOV_DA = re.compile(r"DA:(\d+),(\d+)")
 _LCOV_BRDA = re.compile(r"BRDA:(\d+),([^,]*),([^,]*),(-|\d+)")
 _DOCTYPE = re.compile(r"<!DOCTYPE[^>]*>", re.IGNORECASE)
@@ -204,7 +202,9 @@ def coverage_percent(covered: int, total: int) -> float:
     return 100.0 * covered / total
 
 
-def percent_for_range(lines: dict[int, tuple[int, int]] | None, start: int, end: int) -> float | None:
+def percent_for_range(
+    lines: dict[int, tuple[int, int]] | None, start: int, end: int
+) -> float | None:
     if lines is None:
         return None
     covered = 0
@@ -241,7 +241,9 @@ def _add_branch(record: FileCoverage, line: int, taken: str) -> None:
     record.branches[line] = (covered + (1 if _branch_hit(taken) else 0), total + 1)
 
 
-def _store_lcov(out: dict[str, FileCoverage], current_file: str | None, current: FileCoverage) -> None:
+def _store_lcov(
+    out: dict[str, FileCoverage], current_file: str | None, current: FileCoverage
+) -> None:
     if current_file is not None:
         out[current_file] = current
 

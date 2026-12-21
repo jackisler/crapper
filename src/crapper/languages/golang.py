@@ -9,8 +9,8 @@ uml-viewer makes between a class and its operations.
 
 from pathlib import Path
 
+from crapper.languages.treesitter import absolute_path as _absolute
 from crapper.languages.treesitter import (
-    absolute_path as _absolute,
     binary_logic,
     child_of_type,
     child_text,
@@ -101,9 +101,7 @@ def package_namespace(path: str, package_name: str) -> str:
     return f"{module}/{relative}"
 
 
-def functions_in_source(
-    source: str, path: str, project_root: str | None = None
-) -> list[Function]:
+def functions_in_source(source: str, path: str, project_root: str | None = None) -> list[Function]:
     data, tree = parse(source, "go")
     package_name = _package_clause(data, tree.root_node)
     package_ns = package_namespace(_absolute(path, project_root), package_name)

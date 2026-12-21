@@ -8,6 +8,7 @@ from crapper.runners import (
     PackageJsonError,
     _clean_clojure,
     _clean_dir,
+    _cover_python,
     _coverage_report,
     _ensure_python_module,
     _ensure_vitest_coverage,
@@ -17,10 +18,8 @@ from crapper.runners import (
     _python_kind,
     _record_python_lcov,
     _restore_manifests,
-    _cover_python,
     _rust_kind,
     _vitest_version,
-    write_command_output,
     python_coverage_commands,
     python_roots,
     python_sources,
@@ -31,6 +30,7 @@ from crapper.runners import (
     typescript_command,
     typescript_packages,
     uses_pytest,
+    write_command_output,
 )
 
 
@@ -317,7 +317,9 @@ def test_missing_build_files_skip_that_language(tmp_path, monkeypatch):
     run_coverage(tmp_path, files, None)
 
 
-def test_run_shell_returns_the_child_status_and_reports_a_failed_start(tmp_path, monkeypatch, capsys):
+def test_run_shell_returns_the_child_status_and_reports_a_failed_start(
+    tmp_path, monkeypatch, capsys
+):
     assert run_shell("exit 3", tmp_path) == 3
 
     def boom(*_args, **_kwargs):

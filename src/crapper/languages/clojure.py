@@ -15,9 +15,7 @@ _DECISION = re.compile(
 _COND = re.compile(r"\((some->>|some->|cond->>|cond->|cond|condp|case)[\s\)]")
 _NS = re.compile(r"\(\s*ns\s+([A-Za-z0-9*+!_?.\-/]+)")
 _IN_NS = re.compile(r"\(\s*in-ns\s+'([A-Za-z0-9*+!_?.\-/]+)\s*\)")
-_IN_NS_QUOTE = re.compile(
-    r"\(\s*in-ns\s+\(quote\s+([A-Za-z0-9*+!_?.\-/]+)\)\s*\)"
-)
+_IN_NS_QUOTE = re.compile(r"\(\s*in-ns\s+\(quote\s+([A-Za-z0-9*+!_?.\-/]+)\)\s*\)")
 
 _FORM_SKIP = {
     "condp": 2,
@@ -28,7 +26,7 @@ _FORM_SKIP = {
     "some->>": 1,
 }
 _THREAD_FORMS = {"some->", "some->>"}
-_CHAR_DELIMITERS = set("()[]{}\";,")
+_CHAR_DELIMITERS = set('()[]{}";,')
 
 
 def _blank_span(source: str, start: int, end: int, out: list[str]) -> None:
@@ -89,7 +87,7 @@ def _skip_ignorable(source: str, index: int) -> int:
 
 
 def _end_of_atom(source: str, index: int) -> int:
-    while index < len(source) and not source[index].isspace() and source[index] not in "()[]{}\";":
+    while index < len(source) and not source[index].isspace() and source[index] not in '()[]{}";':
         index += 1
     return index
 
@@ -274,7 +272,7 @@ def _consume_string(source: str, index: int, line: int) -> tuple[int, int]:
     return index, line
 
 
-_NAME_STOP = " \t\n\r()[]{}\""
+_NAME_STOP = ' \t\n\r()[]{}"'
 
 
 def _skip_space(form: str, index: int) -> int:
@@ -314,7 +312,7 @@ def _skip_leading_metadata(form: str, index: int) -> int:
 
 
 def _read_name(form: str, index: int) -> str | None:
-    if index >= len(form) or form[index] in "()[]{}\";":
+    if index >= len(form) or form[index] in '()[]{}";':
         return None
     start = index
     while index < len(form) and form[index] not in _NAME_STOP:
@@ -433,9 +431,7 @@ def namespace_from_path(path: str, source_root: str | None) -> str:
     return relative.replace("/", ".").replace("_", "-")
 
 
-def functions_in_source(
-    source: str, path: str, source_root: str | None = None
-) -> list[Function]:
+def functions_in_source(source: str, path: str, source_root: str | None = None) -> list[Function]:
     namespace = declared_namespace(source) or namespace_from_path(path, source_root)
     return [
         Function(

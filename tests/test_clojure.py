@@ -21,28 +21,23 @@ def test_base_and_branch_forms():
 
 def test_cond_case_and_threading():
     assert (
-        cyclomatic_complexity("(defn foo [x]\n  (cond\n    (= x 1) :one\n    :else :other))")
-        == 3
+        cyclomatic_complexity("(defn foo [x]\n  (cond\n    (= x 1) :one\n    :else :other))") == 3
     )
     assert cyclomatic_complexity("(defn foo [x]\n  (condp = x\n    1 :one\n    2 :two))") == 3
     assert cyclomatic_complexity("(defn foo [x]\n  (case x\n    1 :one\n    :other))") == 3
     assert (
-        cyclomatic_complexity(
-            "(defn foo [x]\n  (cond-> x\n    (pos? x) inc\n    (even? x) (* 2)))"
-        )
+        cyclomatic_complexity("(defn foo [x]\n  (cond-> x\n    (pos? x) inc\n    (even? x) (* 2)))")
         == 3
     )
     assert cyclomatic_complexity("(defn foo [x]\n  (some-> x inc dec))") == 3
-    assert (
-        cyclomatic_complexity("(defn foo [x]\n  (some->> x (map inc) (filter pos?)))") == 3
-    )
+    assert cyclomatic_complexity("(defn foo [x]\n  (some->> x (map inc) (filter pos?)))") == 3
 
 
 def test_ignores_decisions_in_strings_and_comments():
     assert cyclomatic_complexity('(defn foo [x]\n  "if when cond and or"\n  x)') == 1
     assert cyclomatic_complexity('(defn foo [x]\n  "(if true 1 0)"\n  x)') == 1
-    assert cyclomatic_complexity('(defn foo [x]\n  ;; if when cond\n  x)') == 1
-    assert cyclomatic_complexity('(defn foo [x]\n  (if x :yes :no) ; and or when cond)') == 2
+    assert cyclomatic_complexity("(defn foo [x]\n  ;; if when cond\n  x)") == 1
+    assert cyclomatic_complexity("(defn foo [x]\n  (if x :yes :no) ; and or when cond)") == 2
 
 
 def test_map_literals_inside_cond_are_not_extra_clauses():
@@ -161,8 +156,8 @@ def test_reader_keeps_the_real_namespace_name_and_decisions():
         ("semi", 2),
     ]
     assert {item.namespace for item in found} == {"demo.core"}
-    assert cyclomatic_complexity(r'(defn semi [] \; (if true 1 2))') == 2
-    assert cyclomatic_complexity(r'(defn quoted [] \" (if x 1 0))') == 2
+    assert cyclomatic_complexity(r"(defn semi [] \; (if true 1 2))") == 2
+    assert cyclomatic_complexity(r"(defn quoted [] \" (if x 1 0))") == 2
     assert extract_functions("#_(defn dropped [] (if x 1 0))\n(defn kept [] 1)\n") == [
         {"name": "kept", "start_line": 2, "end_line": 2, "complexity": 1}
     ]

@@ -363,9 +363,7 @@ def _append_routes(found, routes, data, module, path) -> None:
         )
 
 
-def functions_in_source(
-    source: str, path: str, source_root: str | None = None
-) -> list[Function]:
+def functions_in_source(source: str, path: str, source_root: str | None = None) -> list[Function]:
     data, tree = parse(source, _grammar(path))
     module = _module_namespace(path, source_root)
     found: list[tuple[int, Function]] = []

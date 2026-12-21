@@ -48,9 +48,7 @@ export function View(ok: boolean, ready: boolean) {
 }
 """
     functions = functions_in_source(source, "src/ui/view.tsx", "/proj")
-    assert [(fn.namespace, fn.name, fn.complexity) for fn in functions] == [
-        ("ui.view", "View", 3)
-    ]
+    assert [(fn.namespace, fn.name, fn.complexity) for fn in functions] == [("ui.view", "View", 3)]
 
 
 def test_nullish_and_optional_chains_are_branches():

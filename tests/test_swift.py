@@ -30,9 +30,7 @@ func choose(x: Int, y: Int?) -> Int {
 }
 """
     functions = functions_in_source(source, "Sources/Demo/Choose.swift", "/proj")
-    assert [(fn.namespace, fn.name, fn.complexity) for fn in functions] == [
-        ("Demo", "choose", 16)
-    ]
+    assert [(fn.namespace, fn.name, fn.complexity) for fn in functions] == [("Demo", "choose", 16)]
 
 
 def test_else_if_switch_where_and_optional_chains_follow_the_documented_rules():
@@ -219,7 +217,9 @@ def test_package_and_xcode_names_are_the_module(tmp_path):
     )
     (tmp_path / "App.xcodeproj").mkdir()
     (tmp_path / "Sources" / "Renamed").mkdir(parents=True)
-    core = functions_in_source("public func ping() -> Int { 1 }\n", "lib/core/Ping.swift", str(tmp_path))
+    core = functions_in_source(
+        "public func ping() -> Int { 1 }\n", "lib/core/Ping.swift", str(tmp_path)
+    )
     assert [(fn.namespace, fn.name) for fn in core] == [("Core", "ping")]
     plain = functions_in_source("func ping() {}\n", "lib/plain/A.swift", str(tmp_path))
     assert plain[0].namespace == "RenamedPlain"
@@ -778,8 +778,13 @@ def test_a_workspace_is_measured_instead_of_a_nested_project(tmp_path, monkeypat
     _plant(tmp_path, "App.xcodeproj/project.pbxproj", "")
     source = _plant(tmp_path, "App/ContentView.swift", "func body() {}\n")
     commands = []
-    monkeypatch.setattr("crapper.runners.shutil.which", lambda name: "/usr/bin/xcodebuild" if name == "xcodebuild" else None)
-    monkeypatch.setattr("crapper.runners.run_shell", lambda command, cwd: commands.append(list(command)) or 0)
+    monkeypatch.setattr(
+        "crapper.runners.shutil.which",
+        lambda name: "/usr/bin/xcodebuild" if name == "xcodebuild" else None,
+    )
+    monkeypatch.setattr(
+        "crapper.runners.run_shell", lambda command, cwd: commands.append(list(command)) or 0
+    )
     monkeypatch.setattr("crapper.runners.write_command_output", lambda *args: 0)
     run_coverage(tmp_path, [source], None)
     assert commands[0][2] == "-workspace"
@@ -789,7 +794,10 @@ def test_a_workspace_is_measured_instead_of_a_nested_project(tmp_path, monkeypat
 def test_xcode_without_a_shared_scheme_does_not_build(tmp_path, monkeypatch, capsys):
     (tmp_path / "App.xcodeproj").mkdir()
     source = _plant(tmp_path, "App/ContentView.swift", "func body() {}\n")
-    monkeypatch.setattr("crapper.runners.shutil.which", lambda name: "/usr/bin/xcodebuild" if name == "xcodebuild" else None)
+    monkeypatch.setattr(
+        "crapper.runners.shutil.which",
+        lambda name: "/usr/bin/xcodebuild" if name == "xcodebuild" else None,
+    )
     monkeypatch.setattr(
         "crapper.runners.run_shell",
         lambda command, cwd: (_ for _ in ()).throw(AssertionError(command)),
@@ -808,8 +816,25 @@ def test_llvm_cov_exports_the_test_binary_not_the_dsym(tmp_path, monkeypatch):
     _plant(tmp_path, "Package.swift", "")
     source = _plant(tmp_path, "Sources/Demo/Box.swift", "func open() {}\n")
     _plant_profdata(tmp_path)
-    dsym = tmp_path / ".build" / "debug" / "DemoPackageTests.dSYM" / "Contents" / "Resources" / "DWARF" / "DemoPackageTests"
-    binary = tmp_path / ".build" / "debug" / "DemoPackageTests.xctest" / "Contents" / "MacOS" / "DemoPackageTests"
+    dsym = (
+        tmp_path
+        / ".build"
+        / "debug"
+        / "DemoPackageTests.dSYM"
+        / "Contents"
+        / "Resources"
+        / "DWARF"
+        / "DemoPackageTests"
+    )
+    binary = (
+        tmp_path
+        / ".build"
+        / "debug"
+        / "DemoPackageTests.xctest"
+        / "Contents"
+        / "MacOS"
+        / "DemoPackageTests"
+    )
     dsym.parent.mkdir(parents=True)
     binary.parent.mkdir(parents=True)
     dsym.write_text("dwarf", encoding="utf-8")
@@ -941,9 +966,7 @@ def test_xcrun_finds_llvm_cov_when_it_is_not_beside_swift(tmp_path, monkeypatch)
     monkeypatch.setattr("crapper.runners.run_shell", lambda command, cwd: 0)
     monkeypatch.setattr("crapper.runners.write_command_output", export)
     assert run_coverage(tmp_path, [source], None) == 0
-    assert exports == [
-        [str(llvm), "export", f"-instr-profile={profdata}", str(binary)]
-    ]
+    assert exports == [[str(llvm), "export", f"-instr-profile={profdata}", str(binary)]]
 
 
 def test_llvm_cov_beside_swift_wins_over_xcrun(tmp_path, monkeypatch):
@@ -1144,7 +1167,10 @@ def test_xcode_failure_paths_do_not_export(tmp_path, monkeypatch, capsys):
     run_coverage(tmp_path, [source], None)
     assert "xcodebuild is not installed" in capsys.readouterr().err
 
-    monkeypatch.setattr("crapper.runners.shutil.which", lambda name: "/usr/bin/xcodebuild" if name == "xcodebuild" else None)
+    monkeypatch.setattr(
+        "crapper.runners.shutil.which",
+        lambda name: "/usr/bin/xcodebuild" if name == "xcodebuild" else None,
+    )
     monkeypatch.setattr("crapper.runners.run_shell", lambda command, cwd: calls.append("test") or 1)
     monkeypatch.setattr(
         "crapper.runners.write_command_output",
@@ -1158,8 +1184,12 @@ def test_xcode_failure_paths_do_not_export(tmp_path, monkeypatch, capsys):
     result = tmp_path / "target" / "coverage" / "swift" / "App.xcodeproj" / "Test.xcresult"
     result.mkdir(parents=True)
     (result / "old").write_text("stale", encoding="utf-8")
-    monkeypatch.setattr("crapper.runners.run_shell", lambda command, cwd: calls.append(command) or 0)
-    monkeypatch.setattr("crapper.runners.write_command_output", lambda *args: calls.append("export") or 3)
+    monkeypatch.setattr(
+        "crapper.runners.run_shell", lambda command, cwd: calls.append(command) or 0
+    )
+    monkeypatch.setattr(
+        "crapper.runners.write_command_output", lambda *args: calls.append("export") or 3
+    )
     run_coverage(tmp_path, [source], None)
     assert not (result / "old").exists()
     assert calls[-1] == "export"
@@ -1176,7 +1206,10 @@ def test_a_failed_swift_run_forgets_the_previous_report(tmp_path, monkeypatch):
     )
     monkeypatch.setattr("crapper.runners.run_shell", lambda command, cwd: 1)
     assert run_coverage(tmp_path, [source], None) == 0
-    assert ':name "choose", :namespace "Demo", :complexity 2, :coverage 0.0, :crap 6.0' in _snapshot(tmp_path)
+    assert (
+        ':name "choose", :namespace "Demo", :complexity 2, :coverage 0.0, :crap 6.0'
+        in _snapshot(tmp_path)
+    )
 
 
 def test_a_failed_llvm_cov_export_is_not_scored(tmp_path, monkeypatch):
@@ -1189,7 +1222,9 @@ def test_a_failed_llvm_cov_export_is_not_scored(tmp_path, monkeypatch):
 
     def export(command, cwd, destination):
         destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_text((_FIXTURES / "llvm-cov.json").read_text(encoding="utf-8"), encoding="utf-8")
+        destination.write_text(
+            (_FIXTURES / "llvm-cov.json").read_text(encoding="utf-8"), encoding="utf-8"
+        )
         return 1
 
     monkeypatch.setattr(
@@ -1199,7 +1234,10 @@ def test_a_failed_llvm_cov_export_is_not_scored(tmp_path, monkeypatch):
     monkeypatch.setattr("crapper.runners.run_shell", lambda command, cwd: 0)
     monkeypatch.setattr("crapper.runners.write_command_output", export)
     assert run_coverage(tmp_path, [source], None) == 0
-    assert ':name "choose", :namespace "Demo", :complexity 2, :coverage 0.0, :crap 6.0' in _snapshot(tmp_path)
+    assert (
+        ':name "choose", :namespace "Demo", :complexity 2, :coverage 0.0, :crap 6.0'
+        in _snapshot(tmp_path)
+    )
 
 
 def test_a_failed_xcode_run_forgets_the_previous_report(tmp_path, monkeypatch):
@@ -1217,7 +1255,10 @@ def test_a_failed_xcode_run_forgets_the_previous_report(tmp_path, monkeypatch):
     )
     monkeypatch.setattr("crapper.runners.run_shell", lambda command, cwd: 1)
     assert run_coverage(tmp_path, [source], None) == 0
-    assert ':name "choose", :namespace "Demo", :complexity 2, :coverage 0.0, :crap 6.0' in _snapshot(tmp_path)
+    assert (
+        ':name "choose", :namespace "Demo", :complexity 2, :coverage 0.0, :crap 6.0'
+        in _snapshot(tmp_path)
+    )
 
 
 def test_swift_export_needs_the_profile_the_binary_and_llvm_cov(tmp_path, monkeypatch, capsys):
@@ -1243,7 +1284,10 @@ def test_swift_without_a_toolchain_does_not_run_a_command(tmp_path, monkeypatch,
     _plant(tmp_path, "Package.swift", "")
     source = _plant(tmp_path, "Sources/Demo/Box.swift", "func open() {}\n")
     monkeypatch.setattr("crapper.runners.shutil.which", lambda name: None)
-    monkeypatch.setattr("crapper.runners.run_shell", lambda command, cwd: (_ for _ in ()).throw(AssertionError(command)))
+    monkeypatch.setattr(
+        "crapper.runners.run_shell",
+        lambda command, cwd: (_ for _ in ()).throw(AssertionError(command)),
+    )
     assert run_coverage(tmp_path, [source], None) == 0
     assert "swift is not installed" in capsys.readouterr().err
 
@@ -1268,12 +1312,17 @@ def test_xccov_accepts_a_target_list_and_a_bare_file(tmp_path):
     assert ':name "choose", :namespace "Demo", :complexity 2, :coverage 50.0, :crap 2.5' in text
     report["targets"] = [None, target]
     destination.write_text(json.dumps(report), encoding="utf-8")
-    assert ':coverage 50.0' in _snapshot(tmp_path)
-    bare = {"files": [{"name": "Sources/Demo/Box.swift", "functions": target["files"][0]["functions"]}]}
+    assert ":coverage 50.0" in _snapshot(tmp_path)
+    bare = {
+        "files": [{"name": "Sources/Demo/Box.swift", "functions": target["files"][0]["functions"]}]
+    }
     destination.write_text(json.dumps(bare), encoding="utf-8")
-    assert ':coverage 50.0' in _snapshot(tmp_path)
+    assert ":coverage 50.0" in _snapshot(tmp_path)
     destination.write_text("null", encoding="utf-8")
-    assert ':name "choose", :namespace "Demo", :complexity 2, :coverage 0.0, :crap 6.0' in _snapshot(tmp_path)
+    assert (
+        ':name "choose", :namespace "Demo", :complexity 2, :coverage 0.0, :crap 6.0'
+        in _snapshot(tmp_path)
+    )
 
 
 def test_an_xccov_function_without_counts_is_uncovered(tmp_path):
@@ -1285,10 +1334,16 @@ def test_an_xccov_function_without_counts_is_uncovered(tmp_path):
     function.pop("coveredLines")
     destination = tmp_path / "target" / "coverage" / "swift" / "xccov.json"
     destination.write_text(json.dumps(report), encoding="utf-8")
-    assert ':name "choose", :namespace "Demo", :complexity 2, :coverage 0.0, :crap 6.0' in _snapshot(tmp_path)
+    assert (
+        ':name "choose", :namespace "Demo", :complexity 2, :coverage 0.0, :crap 6.0'
+        in _snapshot(tmp_path)
+    )
     function["executableLines"] = "nope"
     destination.write_text(json.dumps(report), encoding="utf-8")
-    assert ':name "choose", :namespace "Demo", :complexity 2, :coverage 0.0, :crap 6.0' in _snapshot(tmp_path)
+    assert (
+        ':name "choose", :namespace "Demo", :complexity 2, :coverage 0.0, :crap 6.0'
+        in _snapshot(tmp_path)
+    )
 
 
 def test_an_xccov_summary_on_the_last_line_still_scores_the_function(tmp_path):

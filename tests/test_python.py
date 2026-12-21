@@ -100,6 +100,4 @@ def literal():
     return text
 '''
     functions = functions_in_source(source, "src/demo/__init__.py", "/proj")
-    assert [(fn.namespace, fn.name, fn.complexity) for fn in functions] == [
-        ("demo", "literal", 1)
-    ]
+    assert [(fn.namespace, fn.name, fn.complexity) for fn in functions] == [("demo", "literal", 1)]
