@@ -1,5 +1,5 @@
-import crapper_py
+import crapper
 
 
 def test_package_imports() -> None:
-    assert crapper_py.__doc__
+    assert crapper.__doc__
