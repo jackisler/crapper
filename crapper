@@ -1,0 +1,4 @@
+#!/bin/sh
+# Run the CRAP tool from this checkout; uv creates .venv on first use.
+ROOT=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
+exec uv run --quiet --frozen --project "$ROOT" python -m crapper "$@"
