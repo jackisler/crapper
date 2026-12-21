@@ -6,7 +6,7 @@ from pathlib import Path
 from crapper.cli import run
 from crapper.coverage import SwiftFile, parse_swift_coverage
 from crapper.discover import is_test_file, iter_source_files
-from crapper.languages.swift import functions_in_source
+from crapper.languages.swift import _package_targets, functions_in_source
 from crapper.runners import llvm_cov_tool, run_coverage, swift_export_command, swift_test_binary
 
 _FIXTURES = Path(__file__).parent / "fixtures" / "swift"
@@ -245,6 +245,26 @@ def test_package_and_xcode_names_are_the_module(tmp_path):
         str(tmp_path),
     )
     assert [(fn.namespace, fn.name) for fn in ios] == [("IOS.ContentView", "body")]
+
+
+def test_only_literal_target_names_and_paths_are_read_from_a_manifest():
+    manifest = "\n".join(
+        [
+            ".target { }",
+            ".target(name: nameVar)",
+            '.target("Unlabeled")',
+            '.target(name: "Computed", path: base)',
+            '.target(name: "Closure") { }',
+            '.target(name: """\n  Multi\n  """, path: "lib/multi")',
+            '.target(name: "Repeated", path: base, path: "lib/repeated")',
+        ]
+    )
+    assert _package_targets(manifest) == [
+        ("Computed", None),
+        ("Closure", None),
+        ("Multi", "lib/multi"),
+        ("Repeated", "lib/repeated"),
+    ]
 
 
 def test_a_workspace_names_the_module_when_a_project_is_beside_it(tmp_path):

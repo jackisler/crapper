@@ -328,23 +328,33 @@ def _call_name(data: bytes, node) -> str | None:
     return _suffix_name(data, callee)
 
 
-def _labeled_string(data: bytes, call, label: str) -> str | None:
+def _value_arguments(call) -> list:
     suffix = child_of_type(call, "call_suffix")
     if suffix is None:
-        return None
+        return []
     arguments = child_of_type(suffix, "value_arguments")
     if arguments is None:
-        return None
-    for argument in arguments.children:
-        if (
-            argument.type != "value_argument"
-            or _named_child(data, argument, "value_argument_label") != label
-        ):
+        return []
+    return [argument for argument in arguments.children if argument.type == "value_argument"]
+
+
+def _first_plain_string(data: bytes, node) -> str | None:
+    for child in node.children:
+        text = _plain_string(data, child)
+        if text is not None:
+            return text
+    return None
+
+
+def _labeled_string(data: bytes, call, label: str) -> str | None:
+    """The first literal string given under `label`, skipping non-literal values."""
+
+    for argument in _value_arguments(call):
+        if _named_child(data, argument, "value_argument_label") != label:
             continue
-        for child in argument.children:
-            text = _plain_string(data, child)
-            if text is not None:
-                return text
+        text = _first_plain_string(data, argument)
+        if text is not None:
+            return text
     return None
 
 
