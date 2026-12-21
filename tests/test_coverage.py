@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 from crapper.coverage import (
     CoverageBundle,
     go_percent,
@@ -9,20 +11,20 @@ from crapper.coverage import (
 )
 from crapper.model import Function
 
+FUNCTION = Function(
+    name="choose",
+    namespace="demo.core",
+    complexity=2,
+    start_line=3,
+    end_line=5,
+    path="src/demo/core.clj",
+    language="clojure",
+    jacoco_class=None,
+)
+
 
 def function(**kwargs):
-    defaults = dict(
-        name="choose",
-        namespace="demo.core",
-        complexity=2,
-        start_line=3,
-        end_line=5,
-        path="src/demo/core.clj",
-        language="clojure",
-        jacoco_class=None,
-    )
-    defaults.update(kwargs)
-    return Function(**defaults)
+    return replace(FUNCTION, **kwargs)
 
 
 def test_a_single_covered_form_is_kept():

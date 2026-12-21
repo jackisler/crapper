@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import re
 import xml.etree.ElementTree as ET
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import unquote
@@ -24,7 +25,7 @@ _LCOV_BRDA = re.compile(r"BRDA:(\d+),([^,]*),([^,]*),(-|\d+)")
 _DOCTYPE = re.compile(r"<!DOCTYPE[^>]*>", re.IGNORECASE)
 
 
-class FileCoverage(dict):
+class FileCoverage(dict[int, tuple[int, int]]):
     """Line hits for one file, plus branch hits keyed by line.
 
     The mapping itself is `line → (covered, total)` from `DA` records, so
@@ -768,7 +769,7 @@ def parse_jacoco_index(text: str) -> dict[str, list[JacocoMethod]]:
 
 @dataclass
 class CoverageBundle:
-    lcov: dict[str, dict[int, tuple[int, int]]] = field(default_factory=dict)
+    lcov: Mapping[str, Mapping[int, tuple[int, int]]] = field(default_factory=dict)
     go_profile: dict[str, list[tuple[int, int, int, int]]] | None = None
     jacoco: dict[str, list[JacocoMethod]] | None = None
     form_html: dict[str, dict[int, tuple[int, int]]] = field(default_factory=dict)
@@ -812,7 +813,7 @@ class CoverageBundle:
         return _lookup(self.lcov, path, self.source_parts)
 
 
-def _lookup(index: dict[str, dict], source_path: str, source_parts: list[tuple[str, ...]]):
+def _lookup(index: Mapping[str, Mapping], source_path: str, source_parts: list[tuple[str, ...]]):
     if not index:
         return None
     key = _select_key(list(index), source_path, source_parts)

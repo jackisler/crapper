@@ -1,28 +1,32 @@
+from dataclasses import replace
+
+import pytest
+
 from crapper.crap import crap_score, sort_entries
 from crapper.metrics import render_edn
 from crapper.model import Entry
 from crapper.report import format_report
 
+ENTRY = Entry(
+    name="score",
+    namespace="demo.core",
+    complexity=1,
+    coverage=100.0,
+    crap=1.0,
+    path="src/demo/core.clj",
+    language="clojure",
+)
+
 
 def entry(**kwargs):
-    defaults = dict(
-        name="score",
-        namespace="demo.core",
-        complexity=1,
-        coverage=100.0,
-        crap=1.0,
-        path="src/demo/core.clj",
-        language="clojure",
-    )
-    defaults.update(kwargs)
-    return Entry(**defaults)
+    return replace(ENTRY, **kwargs)
 
 
 def test_formula_matches_crap4clj():
     assert crap_score(5, 100.0) == 5.0
     assert crap_score(5, 0.0) == 30.0
     assert crap_score(1, 100.0) == 1.0
-    assert abs(crap_score(8, 45.0) - 18.648) < 0.01
+    assert crap_score(8, 45.0) == pytest.approx(18.648, abs=0.01)
     assert crap_score(3, None) is None
 
 

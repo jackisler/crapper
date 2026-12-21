@@ -1,6 +1,7 @@
 """Branches the first mutation run left unexecuted."""
 
 import runpy
+from dataclasses import replace
 
 import pytest
 
@@ -28,20 +29,20 @@ from crapper.languages.treesitter import child_of_type, end_line, parse
 from crapper.languages.typescript import functions_in_source as ts_functions
 from crapper.model import Function
 
+FUNCTION = Function(
+    name="place",
+    namespace="demo.Board",
+    complexity=1,
+    start_line=4,
+    end_line=6,
+    path="board.go",
+    language="go",
+    jacoco_class=None,
+)
+
 
 def function(**kwargs):
-    defaults = dict(
-        name="place",
-        namespace="demo.Board",
-        complexity=1,
-        start_line=4,
-        end_line=6,
-        path="board.go",
-        language="go",
-        jacoco_class=None,
-    )
-    defaults.update(kwargs)
-    return Function(**defaults)
+    return replace(FUNCTION, **kwargs)
 
 
 def test_normalize_path_strips_url_and_dot_prefixes():
